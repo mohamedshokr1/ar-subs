@@ -1,42 +1,42 @@
-# عربي-سبس
+# ar-subs
 
-بتدي للبرنامج فيديو أو تسجيل صوتي، وهو يطلعلك ملف `.srt` فيه الكلام مكتوب عربي وبالتوقيت، تفتحه على أي مشغل أو تحمّله على يوتيوب.
+Give it a video or an audio file and it writes an Arabic `.srt` subtitle file with timings. Open the result in any player, or upload it next to your video on YouTube.
 
-عملته لأني كنت محتاج أترجم محاضرات وفيديوهات وكل الأدوات اللي لقيتها يإما إنجليزي يإما غالية.
+I built it because I needed Arabic subtitles for lectures and videos, and everything I found was either English-first or wanted a subscription.
 
-## بيشتغل إزاي
+## How it works
 
-1. `ffmpeg` بيطلع الصوت من الملف ويحوّله wav مونو 16 كيلو.
-2. الملف الطويل بيتقسم أجزاء (كل 10 دقايق افتراضيًا) عشان الخدمة مترفضهوش.
-3. كل جزء بيتبعت لخدمة تحويل الكلام لنص، بترجع الكلمات بوقتها.
-4. الكلمات بتتجمّع في جمل قصيرة (7 ثواني كحد أقصى)، وبتتقفل أي تراكب بين الجمل.
-5. بيتكتب ملف `.srt`.
+1. `ffmpeg` pulls the audio out and converts it to 16 kHz mono wav.
+2. Long files are cut into chunks (10 minutes by default) so the service accepts them.
+3. Each chunk goes to a speech-to-text service and comes back with word timings.
+4. Words are grouped into short cues (7 seconds at most), and cues that overlap between chunks are fixed.
+5. The `.srt` file is written.
 
-## اللي محتاجه
+## What you need
 
-- بايثون 3.9 أو أحدث. مفيش مكتبات بره بايثون، كله من الستاندرد لايبراري.
-- `ffmpeg` مثبّت على الجهاز:
-  - ويندوز: من ffmpeg.org، أو `winget install ffmpeg`
-  - لينكس: `sudo apt install ffmpeg`
-  - ماك: `brew install ffmpeg`
-- مفتاح من واحدة من الخدمات التلاتة اللي تحت.
+- Python 3.9 or newer. Standard library only, nothing to install.
+- `ffmpeg` on your machine:
+  - Windows: from ffmpeg.org, or `winget install ffmpeg`
+  - Linux: `sudo apt install ffmpeg`
+  - macOS: `brew install ffmpeg`
+- A key from one of the three services below.
 
-## التشغيل
+## Run it
 
 ```bash
 git clone https://github.com/mohamedshokr1/ar-subs.git
 cd ar-subs
-cp .env.example .env      # وحط المفتاح جوه
+cp .env.example .env      # put your key in there
 python3 -m arsubs lecture.mp4
 ```
 
-الناتج بيطلع جنب الملف الأصلي باسم `lecture.srt`. تحب تحدده بنفسك:
+The subtitles land next to the input file as `lecture.srt`. Or pick the path yourself:
 
 ```bash
 python3 -m arsubs lecture.mp4 -o out/lecture.srt
 ```
 
-مثال من تشغيل حقيقي على تسجيل 64 ثانية (Deepgram):
+Real output from a 64 second Arabic recording (Deepgram):
 
 ```
 1
@@ -52,73 +52,73 @@ python3 -m arsubs lecture.mp4 -o out/lecture.srt
 سنه ولا نوم
 ```
 
-## الخيارات
+## Options
 
-| الخيار | الافتراضي | يعني إيه |
+| Option | Default | What it does |
 | --- | --- | --- |
-| `--provider` | من `.env` (groq) | `groq` أو `openai` أو `deepgram` |
-| `--lang` | `ar` | لغة الكلام |
-| `--model` | حسب المزوّد | لو عايز موديل تاني |
-| `--chunk-seconds` | `600` | كل قد إيه يتقسم الصوت |
-| `--max-cue` | `7` | أطول جملة في الترجمة بالثواني |
-| `--max-chars` | `42` | أقصى طول للسطر |
-| `-o` | جنب الملف الأصلي | مكان ملف الترجمة |
-| `--keep-audio` | مقفول | يسيب ملفات الصوت المؤقتة |
+| `--provider` | from `.env` (`groq`) | `groq`, `openai` or `deepgram` |
+| `--lang` | `ar` | spoken language |
+| `--model` | provider default | change the model |
+| `--chunk-seconds` | `600` | cut the audio every N seconds |
+| `--max-cue` | `7` | longest subtitle in seconds |
+| `--max-chars` | `42` | max characters per line |
+| `-o`, `--output` | next to the input | where to write the `.srt` |
+| `--keep-audio` | off | keep the temporary wav files |
 
-## المفاتيح
+## Keys
 
-البرنامج مش بيشتغل من غير مفتاح، ومفيش مفتاح جوه الكود. تحط المفتاح في ملف `.env` جنب الكود (مش بيترفع على جيت هاب).
+Nothing runs without a key, and there is no key in this repo. You put yours in a `.env` file next to the code. `.env` is gitignored.
 
-### Groq — الطريقة المجانية
+### Groq - the free way
 
-1. افتح [console.groq.com](https://console.groq.com) واعمل حساب (إيميل أو جوجل، مفيش كارت).
-2. من القايمة الشمال روح **API Keys** واضغط **Create API Key**.
-3. انسخ المفتاح وحطه في `.env`:
+1. Open [console.groq.com](https://console.groq.com) and sign up with an email or a Google account. No card.
+2. In the left menu open **API Keys**, then **Create API Key**.
+3. Copy the key into `.env`:
    ```
    ARSUBS_PROVIDER=groq
    GROQ_API_KEY=gsk_...
    ```
-4. شغّل زي المثال فوق.
+4. Run it as in the example above.
 
-الباقة المجانية ليها حدود استخدام (فيها حد لعدد الثواني الصوت في الساعة وفي اليوم، وملف أقصى 25 ميجا). تقدر تشوف حدودك بالظبط من صفحة Limits في حسابك، ولو عدّيت الحد بيرجع لوحده بعد شوية. الموديل `whisper-large-v3` سعره في الباقة المدفوعة 0.111 دولار لكل ساعة صوت.
+The free plan has rate limits (there is a cap on audio seconds per hour and per day, and files up to 25 MB). You can see your exact numbers on the Limits page in your account; if you go over, it recovers on its own after a while. On the paid plan `whisper-large-v3` is $0.111 per hour of audio.
 
-### Deepgram — أرخص واحد في الاستخدام الكتير
+### Deepgram - cheapest for heavy use
 
-1. افتح [console.deepgram.com](https://console.deepgram.com) وسجّل. بيديك **200 دولار رصيد** ومش بيطلب كارت.
-2. **API Keys** → **Create a New API Key**.
-3. في `.env`:
+1. Open [console.deepgram.com](https://console.deepgram.com) and sign up. You get **$200 of credit** and it does not ask for a card.
+2. **API Keys**, then **Create a New API Key**.
+3. In `.env`:
    ```
    ARSUBS_PROVIDER=deepgram
    DEEPGRAM_API_KEY=...
    ```
-4. شغّل عادي.
+4. Run it.
 
-الـ200 دولار دول يكفوا ساعات طويلة جدًا، لأن سعر Nova-3 حوالي 0.0043 دولار للدقيقة، يعني حوالي ربع دولار لكل ساعة صوت.
+The $200 credit lasts a long time, because Nova-3 is about $0.0043 per minute, roughly a quarter of a dollar per hour of audio.
 
-### OpenAI — بفلوس
+### OpenAI - paid
 
-1. [platform.openai.com/api-keys](https://platform.openai.com/api-keys) واعمل مفتاح. لازم تحط رصيد في الحساب الأول.
-2. في `.env`:
+1. Create a key at [platform.openai.com/api-keys](https://platform.openai.com/api-keys). You need credit on the account first.
+2. In `.env`:
    ```
    ARSUBS_PROVIDER=openai
    OPENAI_API_KEY=sk-...
    ```
 
-موديل `whisper-1` سعره 0.006 دولار للدقيقة، يعني حوالي 0.36 دولار لكل ساعة صوت. خد بالك إن OpenAI كاتبة إن `whisper-1` بقى deprecated، بس لسه شغال ولسه هو الوحيد اللي بيرجع توقيت للكلام، عشان كده البرنامج بيستخدمه.
+`whisper-1` is $0.006 per minute, about $0.36 per hour of audio. Note that OpenAI marks `whisper-1` as deprecated. It still works, and it is still the only OpenAI transcription model that returns word timings, which is why the code uses it.
 
-> الأسعار دي وقت كتابة الملف (ديسمبر 2026) وممكن تتغير، راجع صفحة الأسعار بتاعة الخدمة قبل ما تعتمد عليها.
+> Prices are what the providers' own pricing pages said in December 2026. They change, so check before you rely on a number.
 
-## حاجات لازم تعرفها
+## Things it will not do
 
-- الترجمة بتطلع بعلامات ترقيم حسب الخدمة. مش بترجم ولا بتعدّل الكلام، بتكتب اللي اتقال.
-- اللهجات المصرية بتطلع أضعف من الفصحى. لو التسجيل فيه نويز كتير هتطلع أخطاء.
-- لو الصوت اتقسم، ممكن كلمة تتقطع على الحد بين جزء وجزء.
-- الملفات الطويلة بتاخد وقت قد طولها أو أقل، حسب الخدمة.
+- It writes what was said. It does not translate and it does not rewrite the text.
+- Egyptian dialect comes out worse than formal Arabic, and noisy recordings come out worse than clean ones.
+- When the audio is cut into chunks, a word sitting exactly on the cut can come out split between two cues.
+- Long files take a while. Roughly the length of the audio, depending on the service.
 
-## الاختبارات
+## Tests
 
 ```bash
 python3 -m unittest discover -s tests
 ```
 
-الاختبارات بتشتغل من غير إنترنت ومن غير مفتاح، لأنها بتضرب سيرفر وهمي بيرجع نفس شكل رد الخدمة.
+The tests need no internet and no keys. They run against a local fake server that answers the same way the real services do.
