@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/terminal.png" alt="ar-subs writing an Arabic .srt from a 45 second recitation" width="820">
+</p>
+
 <div align="center">
   <img src="assets/header.svg" alt="ar-subs" width="100%">
 </div>
